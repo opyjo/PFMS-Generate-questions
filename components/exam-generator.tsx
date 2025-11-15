@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
@@ -22,6 +22,30 @@ export function ExamGenerator() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedQuestions, setGeneratedQuestions] = useState<string | null>(null)
   const { toast } = useToast()
+
+  // Clear exam board selection when class level changes and current selection becomes invalid
+  useEffect(() => {
+    if (classLevel === 'JSS3' && examBoard && examBoard !== 'BECE') {
+      setExamBoard('')
+    } else if (classLevel === 'SSS3' && examBoard === 'BECE') {
+      setExamBoard('')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [classLevel])
+
+  // Get available exam boards based on class level
+  const getAvailableExamBoards = () => {
+    if (classLevel === 'JSS3') {
+      return [{ value: 'BECE', label: 'BECE' }]
+    } else if (classLevel === 'SSS3') {
+      return [
+        { value: 'WASSCE', label: 'WASSCE' },
+        { value: 'NECO', label: 'NECO' },
+        { value: 'JAMB', label: 'JAMB' },
+      ]
+    }
+    return []
+  }
 
   const handleGenerate = async () => {
     setIsGenerating(true)
@@ -74,7 +98,7 @@ export function ExamGenerator() {
     }
   }
 
-  const isFormValid = questionType && classLevel && examBoard && subject && topic && numberOfQuestions
+  const isFormValid = questionType && classLevel && examBoard && subject && numberOfQuestions
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -104,11 +128,7 @@ export function ExamGenerator() {
                 <SelectValue placeholder="Select class level" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="JSS1">JSS1</SelectItem>
-                <SelectItem value="JSS2">JSS2</SelectItem>
                 <SelectItem value="JSS3">JSS3</SelectItem>
-                <SelectItem value="SSS1">SSS1</SelectItem>
-                <SelectItem value="SSS2">SSS2</SelectItem>
                 <SelectItem value="SSS3">SSS3</SelectItem>
               </SelectContent>
             </Select>
@@ -116,15 +136,20 @@ export function ExamGenerator() {
 
           <div className="space-y-2">
             <Label htmlFor="exam-board">Examination Board</Label>
-            <Select value={examBoard} onValueChange={setExamBoard}>
+            <Select 
+              value={examBoard} 
+              onValueChange={setExamBoard}
+              disabled={!classLevel}
+            >
               <SelectTrigger id="exam-board">
-                <SelectValue placeholder="Select exam board" />
+                <SelectValue placeholder={classLevel ? "Select exam board" : "Select class level first"} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="WASSCE">WASSCE</SelectItem>
-                <SelectItem value="NECO">NECO</SelectItem>
-                <SelectItem value="JAMB">JAMB</SelectItem>
-                <SelectItem value="BECE">BECE</SelectItem>
+                {getAvailableExamBoards().map((board) => (
+                  <SelectItem key={board.value} value={board.value}>
+                    {board.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -140,7 +165,7 @@ export function ExamGenerator() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="topic">Topic</Label>
+            <Label htmlFor="topic">Topic (Optional)</Label>
             <Input
               id="topic"
               placeholder="e.g., Algebraic Expressions, Photosynthesis"

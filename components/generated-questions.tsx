@@ -1,32 +1,55 @@
-'use client'
+"use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { FileQuestion, Download } from 'lucide-react'
-import { Document, Paragraph, TextRun, AlignmentType, HeadingLevel, Packer } from 'docx'
-import { saveAs } from 'file-saver'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { FileQuestion, Download } from "lucide-react";
+import {
+  Document,
+  Paragraph,
+  TextRun,
+  AlignmentType,
+  HeadingLevel,
+  Packer,
+} from "docx";
+import { saveAs } from "file-saver";
 
 interface GeneratedQuestionsProps {
-  questions: string | null
-  questionType: string
-  examBoard: string
-  isGenerating: boolean
-  subject?: string
-  topic?: string
-  classLevel?: string
+  questions: string | null;
+  questionType: string;
+  examBoard: string;
+  isGenerating: boolean;
+  subject?: string;
+  topic?: string;
+  classLevel?: string;
 }
 
-export function GeneratedQuestions({ questions, questionType, examBoard, isGenerating, subject, topic, classLevel }: GeneratedQuestionsProps) {
+export function GeneratedQuestions({
+  questions,
+  questionType,
+  examBoard,
+  isGenerating,
+  subject,
+  topic,
+  classLevel,
+}: GeneratedQuestionsProps) {
   const handleDownloadWord = async () => {
-    if (!questions) return
+    if (!questions) return;
 
     try {
       // Split questions into lines for better formatting
-      const lines = questions.split('\n')
-      const paragraphs: Paragraph[] = []
+      const lines = questions.split("\n");
+      const paragraphs: Paragraph[] = [];
 
       // Add title
-      const title = `${examBoard} ${subject || ''} - ${topic || ''} - ${classLevel || ''}`
+      const title = `${examBoard} ${subject || ""} - ${topic || ""} - ${
+        classLevel || ""
+      }`;
       paragraphs.push(
         new Paragraph({
           text: title.trim(),
@@ -34,7 +57,7 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
           alignment: AlignmentType.CENTER,
           spacing: { after: 200 },
         })
-      )
+      );
 
       paragraphs.push(
         new Paragraph({
@@ -43,20 +66,20 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
           alignment: AlignmentType.CENTER,
           spacing: { after: 400 },
         })
-      )
+      );
 
       // Process each line
       lines.forEach((line) => {
-        const trimmedLine = line.trim()
+        const trimmedLine = line.trim();
 
-        if (trimmedLine === '') {
+        if (trimmedLine === "") {
           // Empty line - add spacing
           paragraphs.push(
             new Paragraph({
-              text: '',
+              text: "",
               spacing: { after: 100 },
             })
-          )
+          );
         } else if (/^\d+\./.test(trimmedLine)) {
           // Question number (starts with number followed by period)
           paragraphs.push(
@@ -70,7 +93,7 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
               ],
               spacing: { before: 200, after: 100 },
             })
-          )
+          );
         } else if (/^[A-E]\./.test(trimmedLine)) {
           // Multiple choice option
           paragraphs.push(
@@ -78,22 +101,22 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
               text: `   ${trimmedLine}`,
               spacing: { after: 50 },
             })
-          )
-        } else if (trimmedLine.startsWith('**Answer:')) {
+          );
+        } else if (trimmedLine.startsWith("**Answer:")) {
           // Answer line
-          const answerText = trimmedLine.replace(/\*\*/g, '')
+          const answerText = trimmedLine.replace(/\*\*/g, "");
           paragraphs.push(
             new Paragraph({
               children: [
                 new TextRun({
                   text: answerText,
                   bold: true,
-                  color: '008000',
+                  color: "008000",
                 }),
               ],
               spacing: { before: 100, after: 200 },
             })
-          )
+          );
         } else if (/^\([a-z]\)/.test(trimmedLine)) {
           // Theory sub-question
           paragraphs.push(
@@ -101,7 +124,7 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
               text: `   ${trimmedLine}`,
               spacing: { after: 100 },
             })
-          )
+          );
         } else {
           // Regular text
           paragraphs.push(
@@ -109,9 +132,9 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
               text: trimmedLine,
               spacing: { after: 100 },
             })
-          )
+          );
         }
-      })
+      });
 
       // Create document
       const doc = new Document({
@@ -121,17 +144,19 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
             children: paragraphs,
           },
         ],
-      })
+      });
 
       // Generate and download
-      const blob = await Packer.toBlob(doc)
-      const fileName = `${examBoard}_${subject || 'Exam'}_${topic || 'Questions'}_${new Date().toISOString().split('T')[0]}.docx`
-      saveAs(blob, fileName)
+      const blob = await Packer.toBlob(doc);
+      const fileName = `${examBoard}_${subject || "Exam"}_${
+        topic || "Questions"
+      }_${new Date().toISOString().split("T")[0]}.docx`;
+      saveAs(blob, fileName);
     } catch (error) {
-      console.error('Error generating Word document:', error)
-      alert('Failed to generate Word document. Please try again.')
+      console.error("Error generating Word document:", error);
+      alert("Failed to generate Word document. Please try again.");
     }
-  }
+  };
 
   if (isGenerating) {
     return (
@@ -146,12 +171,14 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                 <FileQuestion className="h-6 w-6 text-primary" />
               </div>
-              <p className="text-sm text-muted-foreground">Generating your exam questions...</p>
+              <p className="text-sm text-muted-foreground">
+                Generating your exam questions...
+              </p>
             </div>
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   if (!questions) {
@@ -167,12 +194,14 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
               <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                 <FileQuestion className="h-6 w-6 text-muted-foreground" />
               </div>
-              <p className="text-sm text-muted-foreground">Select parameters and click generate</p>
+              <p className="text-sm text-muted-foreground">
+                Select parameters and click generate
+              </p>
             </div>
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -204,5 +233,5 @@ export function GeneratedQuestions({ questions, questionType, examBoard, isGener
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
