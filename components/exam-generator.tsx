@@ -47,6 +47,10 @@ export function ExamGenerator() {
     return []
   }
 
+  const handleClear = () => {
+    setGeneratedQuestions(null)
+  }
+
   const handleGenerate = async () => {
     setIsGenerating(true)
     setGeneratedQuestions(null)
@@ -238,6 +242,7 @@ export function ExamGenerator() {
         subject={subject}
         topic={topic}
         classLevel={classLevel}
+        onClear={handleClear}
       />
     </div>
   )

@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileQuestion, Download } from "lucide-react";
+import { FileQuestion, Download, X, Loader2 } from "lucide-react";
 import {
   Document,
   Paragraph,
@@ -27,6 +27,7 @@ interface GeneratedQuestionsProps {
   subject?: string;
   topic?: string;
   classLevel?: string;
+  onClear?: () => void;
 }
 
 export function GeneratedQuestions({
@@ -37,6 +38,7 @@ export function GeneratedQuestions({
   subject,
   topic,
   classLevel,
+  onClear,
 }: GeneratedQuestionsProps) {
   const handleDownloadWord = async () => {
     if (!questions) return;
@@ -163,17 +165,23 @@ export function GeneratedQuestions({
       <Card>
         <CardHeader>
           <CardTitle>Generated Questions</CardTitle>
-          <CardDescription>Your questions are being generated</CardDescription>
+          <CardDescription>AI is working on your questions</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-12">
-            <div className="text-center">
-              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                <FileQuestion className="h-6 w-6 text-primary" />
+            <div className="text-center space-y-4">
+              <div className="relative inline-flex h-20 w-20 items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-primary/10 animate-pulse" />
+                <Loader2 className="h-10 w-10 text-primary animate-spin" />
               </div>
-              <p className="text-sm text-muted-foreground">
-                Generating your exam questions...
-              </p>
+              <div className="space-y-2">
+                <p className="text-base font-medium text-foreground">
+                  Generating Questions...
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  AI is creating {questionType.toLowerCase()} questions for {examBoard}
+                </p>
+              </div>
             </div>
           </div>
         </CardContent>
@@ -214,15 +222,26 @@ export function GeneratedQuestions({
               {questionType} questions for {examBoard}
             </CardDescription>
           </div>
-          <Button
-            onClick={handleDownloadWord}
-            variant="outline"
-            size="sm"
-            className="flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Download Word
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={onClear}
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2"
+            >
+              <X className="h-4 w-4" />
+              Clear
+            </Button>
+            <Button
+              onClick={handleDownloadWord}
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2"
+            >
+              <Download className="h-4 w-4" />
+              Download Word
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
