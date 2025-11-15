@@ -16,6 +16,16 @@ export async function POST(request: Request) {
     apiKey: process.env.OPENAI_API_KEY,
   })
 
+  // Format exam board display name
+  const getExamBoardDisplayName = () => {
+    if (examBoard === 'NECO-BECE') return 'NECO Basic Education Certificate Examination (BECE)'
+    if (examBoard === 'OSUN-BECE') return 'Osun State Basic Education Certificate Examination'
+    return examBoard
+  }
+
+  const examBoardDisplay = getExamBoardDisplayName()
+  const examBoardShort = examBoard.includes('BECE') ? examBoard : examBoard
+
   const prompt = `You are an expert Nigerian education assessment specialist with deep knowledge of WASSCE, NECO, JAMB, and BECE examination formats, question styles, and curricula from ${yearFrom} to ${yearTo}.
 
 ## YOUR TASK
@@ -25,11 +35,21 @@ Generate authentic past examination questions based on the following specificati
 
 1. **Question Type**: ${questionType}
 2. **Class Level**: ${classLevel}
-3. **Examination Board**: ${examBoard}
+3. **Examination Board**: ${examBoardDisplay}
 4. **Subject**: ${subject}
-5. **Topic**: ${topic}
+5. **Topic**: ${topic || 'General topics'}
 6. **Number of Questions**: ${numberOfQuestions}
 7. **Year Range**: ${yearFrom} to ${yearTo}
+
+${examBoard === 'NECO-BECE' ? `
+## SPECIAL NOTE FOR NECO-BECE
+This is the National Examinations Council (NECO) Basic Education Certificate Examination for JSS3 students. Questions should reflect NECO's national standard for junior secondary education.
+` : ''}
+
+${examBoard === 'OSUN-BECE' ? `
+## SPECIAL NOTE FOR OSUN STATE BECE
+This is the Osun State Basic Education Certificate Examination for JSS3 students. Questions should reflect Osun State's examination standards and may have regional characteristics while maintaining national curriculum alignment.
+` : ''}
 
 ---
 
@@ -46,12 +66,12 @@ ${questionType === 'Objective' ? `
 - Cover diverse sub-topics within the main topic
 - Include both computational and conceptual questions where applicable
 ${examBoard === 'JAMB' ? '- JAMB: typically more challenging, covers broader curriculum' : ''}
-${examBoard === 'BECE' ? '- BECE: simplified for Junior Secondary level' : ''}
+${examBoard.includes('BECE') ? `- ${examBoardShort}: simplified for Junior Secondary level, appropriate for JSS3 students` : ''}
 ${examBoard === 'WASSCE' || examBoard === 'NECO' ? `- ${examBoard}: standard West African examination format` : ''}
 
 **Example Format:**
 \`\`\`
-1. What is the SI unit of power? (${examBoard} 2016)
+1. What is the SI unit of power? (${examBoardShort} 2016)
    A. Joule
    B. Watt
    C. Newton
@@ -61,7 +81,7 @@ ${examBoard === 'WASSCE' || examBoard === 'NECO' ? `- ${examBoard}: standard Wes
 \`\`\`
 
 **OUTPUT FORMAT:**
-${examBoard} ${subject} - ${topic} - ${classLevel}
+${examBoardShort} ${subject} - ${topic || 'General'} - ${classLevel}
 ${numberOfQuestions} Objective Questions (${yearFrom}-${yearTo})
 
 [Generate questions following the format above]
@@ -79,13 +99,13 @@ ${classLevel === 'SSS' ? '- SSS level: more complex, requiring deeper understand
 
 **Example Format:**
 \`\`\`
-1. (a) Define power. [2 marks] (${examBoard} 2018)
+1. (a) Define power. [2 marks] (${examBoardShort} 2018)
    (b) A machine does 5000J of work in 25 seconds. Calculate the power developed. [3 marks]
    (c) State two factors that affect the power of a machine. [2 marks]
 \`\`\`
 
 **OUTPUT FORMAT:**
-${examBoard} ${subject} - ${topic} - ${classLevel}
+${examBoardShort} ${subject} - ${topic || 'General'} - ${classLevel}
 ${numberOfQuestions} Theory Questions (${yearFrom}-${yearTo})
 
 [Generate questions following the format above]
@@ -123,7 +143,7 @@ BEGIN GENERATION NOW:`
       messages: [
         {
           role: 'system',
-          content: 'You are an expert Nigerian education assessment specialist with deep knowledge of WASSCE, NECO, JAMB, and BECE examination formats.'
+          content: 'You are an expert Nigerian education assessment specialist with deep knowledge of WASSCE, NECO, JAMB, and BECE (both National NECO-BECE and Osun State BECE) examination formats. You understand the differences between national and state-level examinations for junior secondary students.'
         },
         {
           role: 'user',
