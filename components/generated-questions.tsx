@@ -119,6 +119,21 @@ export function GeneratedQuestions({
               spacing: { before: 100, after: 200 },
             })
           );
+        } else if (trimmedLine.startsWith("**Marking Scheme:")) {
+          // Marking scheme header
+          const markingSchemeText = trimmedLine.replace(/\*\*/g, "");
+          paragraphs.push(
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: markingSchemeText,
+                  bold: true,
+                  color: "0066CC",
+                }),
+              ],
+              spacing: { before: 100, after: 100 },
+            })
+          );
         } else if (/^\([a-z]\)/.test(trimmedLine)) {
           // Theory sub-question
           paragraphs.push(

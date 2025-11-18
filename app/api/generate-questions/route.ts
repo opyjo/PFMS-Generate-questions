@@ -96,19 +96,27 @@ ${numberOfQuestions} Objective Questions (${yearFrom}-${yearTo})
 - Year and exam board specification for each question
 ${classLevel === 'JSS' ? '- JSS level: simpler, more guided questions' : ''}
 ${classLevel === 'SSS' ? '- SSS level: more complex, requiring deeper understanding' : ''}
+- **IMPORTANT**: Include a detailed marking scheme after each question with point allocations
 
 **Example Format:**
 \`\`\`
 1. (a) Define power. [2 marks] (${examBoardShort} 2018)
    (b) A machine does 5000J of work in 25 seconds. Calculate the power developed. [3 marks]
    (c) State two factors that affect the power of a machine. [2 marks]
+   
+   **Marking Scheme:**
+   (a) Power is the rate of doing work or the rate of energy transfer [1 mark for correct definition]
+       Power = Work done / Time taken [1 mark for formula]
+   (b) Power = Work / Time = 5000J / 25s = 200W [2 marks for correct formula and substitution, 1 mark for correct answer with unit]
+   (c) Any two of: Type of machine [1 mark], Efficiency of the machine [1 mark], Load on the machine [1 mark], Speed of operation [1 mark]
+       (Accept any two valid factors)
 \`\`\`
 
 **OUTPUT FORMAT:**
 ${examBoardShort} ${subject} - ${topic || 'General'} - ${classLevel}
 ${numberOfQuestions} Theory Questions (${yearFrom}-${yearTo})
 
-[Generate questions following the format above]
+[Generate questions following the format above with detailed marking schemes]
 `}
 
 ---
